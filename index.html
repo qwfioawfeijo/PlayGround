@@ -1,1 +1,143 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Snowbound Grand Prix</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 110%,#244c69,#102839 60%,#091b29);color:#f4f8fa;font:16px/1.5 system-ui,sans-serif}.card{width:min(92vw,760px);padding:clamp(28px,7vw,64px);border:1px solid #ffffff30;border-radius:28px;background:#0d2638cc;box-shadow:0 28px 90px #0007}p{color:#b9d1df}.eyebrow{letter-spacing:.2em;text-transform:uppercase;color:#9ed9e9;font-size:.75rem;font-weight:700}h1{font-size:clamp(2.4rem,8vw,5rem);line-height:.98;margin:.5rem 0 1rem}.badge{display:inline-block;padding:8px 13px;border-radius:99px;background:#813f3c;color:#ffe3d9;font-size:.85rem}.snow{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#fff9 1px,transparent 1.5px),radial-gradient(#fff7 1px,transparent 1.5px);background-size:73px 73px,117px 117px;background-position:0 0,30px 48px;opacity:.25}</style></head><body><div class="snow"></div><main class="card"><div class="eyebrow">Winter motorsport · Pit lane open</div><h1>Snowbound<br>Grand Prix</h1><p>The static preview server is running, but this workspace has no application entry point or build output yet. Add the game source and restart to replace this setup diagnostic.</p><span class="badge">Application source not found</span></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snowbound Grand Prix</title>
+<style>
+  :root{--ice:#ccecf1;--ink:#10252f;--orange:#ff6b35;--lime:#b9d764}
+  *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#071923;font-family:"Trebuchet MS",system-ui,sans-serif;color:#eff8f5}
+  canvas{display:block;width:100%;height:100%;cursor:crosshair}
+  .grain{position:fixed;inset:0;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E")}
+  #menu{position:absolute;inset:0;display:flex;align-items:center;padding:clamp(24px,7vw,96px);background:linear-gradient(90deg,#071923ed 0%,#071923bc 42%,transparent 72%);transition:.35s}
+  #menu.hidden{opacity:0;pointer-events:none}
+  .panel{width:min(460px,88vw)}
+  .kicker{font-size:12px;font-weight:900;letter-spacing:.28em;text-transform:uppercase;color:#92bec7;margin-bottom:12px}
+  h1{font-family:Impact,"Arial Black",sans-serif;font-weight:900;font-size:clamp(58px,8vw,104px);line-height:.78;letter-spacing:-.035em;margin:0 0 28px;text-transform:uppercase;text-shadow:0 5px 0 #31515a}
+  h1 span{display:block;color:#ff7950;text-shadow:0 5px 0 #843b2d}
+  .desc{max-width:390px;color:#bfd1d5;line-height:1.55;font-size:15px;margin:0 0 26px}
+  .controls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:28px}.control{border-left:2px solid #63818a;padding-left:10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#91aab1}.control b{display:block;color:#fff;font-size:14px;margin-bottom:2px}
+  button{border:0;border-radius:3px;background:#ff7247;color:#fff;font-weight:900;letter-spacing:.12em;text-transform:uppercase;padding:16px 24px;box-shadow:0 7px 0 #9e3f28,0 12px 30px #0004;cursor:pointer}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:active{transform:translateY(5px);box-shadow:0 2px 0 #9e3f28}
+  #pause{position:absolute;right:18px;top:18px;width:44px;height:44px;padding:0;border-radius:50%;display:none;font-size:19px;box-shadow:0 4px 0 #9e3f28}
+  #touch{position:absolute;left:0;right:0;bottom:18px;display:none;justify-content:space-between;padding:0 16px;pointer-events:none}#touch .cluster{display:flex;gap:10px}.touch-btn{width:58px;height:58px;border:1px solid #ffffff55;border-radius:50%;background:#102832cc;color:#fff;font-size:20px;box-shadow:none;padding:0;pointer-events:auto;-webkit-user-select:none;user-select:none}.touch-btn.pedal{border-radius:12px;width:66px}.touch-btn:active{background:#ff7247;transform:none}
+  @media(max-width:700px){.controls{display:none}#touch{display:flex}#menu{align-items:flex-end;padding-bottom:42px;background:linear-gradient(0deg,#071923f2 0%,#071923aa 52%,transparent 90%)}h1{font-size:58px}.desc{font-size:13px;margin-bottom:18px}}
+</style></head>
+<body>
+<canvas id="game"></canvas><div class="grain"></div>
+<button id="pause">Ⅱ</button>
+<div id="touch"><div class="cluster"><button class="touch-btn" data-key="a">◀</button><button class="touch-btn" data-key="d">▶</button></div><div class="cluster"><button class="touch-btn pedal" data-key="s">BRK</button><button class="touch-btn pedal" data-key="w">GO</button></div></div>
+<section id="menu"><div class="panel"><div class="kicker">Round 06 · Hakkinen Circuit</div><h1>Snowbound <span>Grand Prix</span></h1><p class="desc">Three laps through the frozen highlands. Keep the snow tires alive, watch the fuel gauge, and make the pit call before the crew closes the lane.</p><div class="controls"><div class="control"><b>W / ↑</b>Throttle</div><div class="control"><b>A D / ← →</b>Steer</div><div class="control"><b>S / ↓</b>Brake</div><div class="control"><b>P</b>Pause</div></div><button id="start">Start race</button></div></section>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=innerWidth,H=innerHeight,dpr=Math.min(window.devicePixelRatio||1,2);
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='p')togglePause()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const state={mode:'menu',paused:false,lap:1,total:3,time:0,last:0};
+const player={x:1000,y:1280,a:-Math.PI/2,v:0,fuel:100,tires:100,lap:1,progress:0,lastProgress:-1,place:1,pit:0,pitTime:0,offroad:false};
+const cars=[];const names=['SVT','NORTH','POLAR','REDLINE','ALPINE','NOVA'];
+for(let i=0;i<5;i++)cars.push({x:1000,y:1280,a:-Math.PI/2,v:165+i*3,progress:-.018-i*.024,lap:1,color:['#53b6bd','#e3c955','#d75555','#a68bc8','#6fa05a'][i],name:names[i]});
+function trackPoint(t){const a=t*Math.PI*2;return{x:1000+690*Math.cos(a),y:800+500*Math.sin(a),a:a+Math.PI/2}}
+function distanceToTrack(x,y){const steps=800;let best=1e9,bt=0,bp=null;for(let i=0;i<steps;i++){const t=i/steps,p=trackPoint(t);const d=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(d<best){best=d;bt=t;bp=p}}return{d:Math.sqrt(best),t:bt,p:bp}}
+function norm(a){while(a<-Math.PI)a+=Math.PI*2;while(a>Math.PI)a-=Math.PI*2;return a}
+function reset(){state.mode='race';state.paused=false;state.lap=1;state.time=0;player.x=1000;player.y=1280;player.a=-Math.PI/2;player.v=0;player.fuel=100;player.tires=100;player.lap=1;player.progress=0;player.lastProgress=-1;player.place=1;player.pit=0;player.pitTime=0;for(let i=0;i<cars.length;i++){cars[i].lap=1;cars[i].progress=-.018-i*.024;const p=trackPoint(cars[i].progress+.25);cars[i].x=p.x;cars[i].y=p.y;cars[i].a=p.a}}
+function togglePause(){if(state.mode==='race'){state.paused=!state.paused}}
+document.getElementById('start').onclick=()=>{document.getElementById('menu').classList.add('hidden');document.getElementById('pause').style.display='block';reset()};
+document.getElementById('pause').onclick=togglePause;
+document.querySelectorAll('.touch-btn').forEach(btn=>{const key=btn.dataset.key;const down=e=>{e.preventDefault();keys[key]=true};const up=e=>{e.preventDefault();keys[key]=false};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up)});
+
+function update(dt){if(state.mode!== 'race'||state.paused)return;state.time+=dt;
+ const throttle=keys.w||keys.arrowup,brake=keys.s||keys.arrowdown,left=keys.a||keys.arrowleft,right=keys.d||keys.arrowright;
+ const track=distanceToTrack(player.x,player.y);player.offroad=track.d>105;
+ let grip=player.offroad?.58:1;if(player.pit>0)grip=.72;
+ if(throttle)player.v+=190*grip*dt;if(brake)player.v-=280*dt;player.v*=Math.pow(.985,dt*60);if(!throttle&&!brake)player.v*=Math.pow(.992,dt*60);player.v=Math.max(-35,Math.min(245,player.v));
+ const steer=(left?-1:0)+(right?1:0);player.a+=steer*2.15*(.35+Math.min(Math.abs(player.v)/170,.65))*dt*(player.v>=0?1:-.65);
+ player.x+=Math.cos(player.a)*player.v*dt;player.y+=Math.sin(player.a)*player.v*dt;
+ if(player.offroad)player.tires-=4.2*Math.abs(player.v)/240*dt;else player.tires-=.32*Math.abs(player.v)/240*dt;
+ player.fuel-=(.24+Math.abs(player.v)/800)*dt;
+ // progress and laps
+ let prog=(Math.atan2(player.y-800,player.x-1000)/(Math.PI*2)+.75)%1;if(prog<0)prog+=1;
+ if(player.lastProgress>.86&&prog<.14)player.lap++;if(player.lastProgress<.14&&prog>.86){}player.lastProgress=prog;player.progress=prog;if(player.lap>state.total){finishRace()}
+ // Pit stop is the wide apron on the bottom-left/inside of track
+ const inPit=Math.abs(player.x-1000)<210&&Math.abs(player.y-1280)<75&&player.v<55;
+ if(inPit&&(player.fuel<92||player.tires<92)&&player.pit===0){player.pit=1;player.pitTime=2.8;player.v*=.25}
+ if(player.pit===1){player.pitTime-=dt;if(player.pitTime<=0){player.pit=2;player.pitTime=.7}}
+ if(player.pit===2){player.pitTime-=dt;player.fuel=Math.min(100,player.fuel+100*dt);player.tires=Math.min(100,player.tires+100*dt);if(player.pitTime<=0)player.pit=0}
+ if(player.fuel<=0){player.fuel=0;player.v*=.985}
+ if(player.tires<=0){player.tires=0;player.v*=.992}
+ // AI
+ cars.forEach((c,i)=>{c.progress=(c.progress+.0005+dt*(c.v/900))%1;let base=c.progress+.25;if(base>1)base-=1;const p=trackPoint(base);const lane=(i-2)*24;const tangent=p.a;c.x=p.x+Math.cos(tangent)*lane;c.y=p.y+Math.sin(tangent)*lane;c.a=p.a;c.v=175+i*4+Math.sin(state.time*.7+i)*8;if(c.progress<c.lastLap)c.lap++;c.lastLap=c.progress});
+ // placement
+ let ahead=0;cars.forEach(c=>{if(c.lap*1+c.progress>player.lap*1+player.progress)ahead++});player.place=Math.min(6,ahead+1);
+}
+let raceRank='',raceTime='';function finishRace(){state.mode='finished';raceRank=ordinal(player.place);raceTime=formatTime(state.time)}
+function ordinal(n){return n+(n===1?'ST':n===2?'ND':n===3?'RD':'TH')}
+function formatTime(s){const m=Math.floor(s/60),sec=Math.floor(s%60),cs=Math.floor((s%1)*100);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+'.'+String(cs).padStart(2,'0')}
+
+function draw(){ctx.clearRect(0,0,W,H);
+ const camFollow=state.mode==='menu';let camX=camFollow?1000:player.x,camY=camFollow?800:player.y;
+ if(state.mode==='menu'){camX=1000;camY=800}
+ const scale=state.mode==='menu'?Math.max(.58,Math.min(W/1500,H/950)):Math.min(1.15,Math.max(.72,Math.min(W/1050,H/760)));
+ ctx.save();ctx.translate(W*.5,H*.5);ctx.scale(scale,scale);ctx.translate(-camX,-camY);
+ drawWorld();ctx.restore();
+ if(state.mode==='menu')return;
+ drawHUD();
+ if(state.paused)drawOverlay('PAUSED','Press P to continue');
+ if(state.mode==='finished')drawOverlay(raceRank+' PLACE','FINISH · '+raceTime+'  ·  ENTER TO RACE AGAIN');
+}
+function drawWorld(){
+ // snow field
+ ctx.fillStyle='#dce9ea';ctx.fillRect(-200,-200,2400,2200);
+ ctx.globalAlpha=.22;ctx.fillStyle='#a7c0c4';for(let x=-180;x<2200;x+=110)for(let y=-180;y<1900;y+=110){ctx.beginPath();ctx.arc(x+(y%220)/4,y,2+(x+y)%5,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ // distant pine framing
+ ctx.fillStyle='#89a9a2';for(let i=0;i<72;i++){const x=(i*137)%2200-100,y=(i*233)%1800-100;if(distanceToTrack(x,y).d>260){drawPine(x,y,15+(i%4)*4)}}
+ // track bed
+ ctx.beginPath();for(let i=0;i<=360;i++){const t=i/360,p=trackPoint(t);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.closePath();ctx.strokeStyle='#53656a';ctx.lineWidth=205;ctx.lineJoin='round';ctx.stroke();
+ ctx.strokeStyle='#e3ecea';ctx.lineWidth=188;ctx.stroke();
+ ctx.strokeStyle='#bacbd0';ctx.lineWidth=180;ctx.stroke();
+ ctx.strokeStyle='#d6e2e1';ctx.lineWidth=174;ctx.stroke();
+ // racing line subtle
+ ctx.setLineDash([18,24]);ctx.strokeStyle='#98afb0';ctx.lineWidth=3;ctx.stroke();ctx.setLineDash([]);
+ // curbs
+ ctx.beginPath();for(let i=0;i<=360;i++){const t=i/360,p=trackPoint(t);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.closePath();ctx.strokeStyle='#3d5d65';ctx.lineWidth=194;ctx.setLineDash([16,16]);ctx.stroke();ctx.setLineDash([]);
+ ctx.beginPath();for(let i=0;i<=360;i++){const t=i/360,p=trackPoint(t);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.closePath();ctx.strokeStyle='#dce9e8';ctx.lineWidth=174;ctx.stroke();
+ // guard rails
+ ctx.beginPath();for(let i=0;i<=360;i++){const t=i/360,p=trackPoint(t),a=t*Math.PI*2,rx=p.x+108*Math.cos(a),ry=p.y+108*Math.sin(a);i?ctx.lineTo(rx,ry):ctx.moveTo(rx,ry)}ctx.closePath();ctx.strokeStyle='#4d696f';ctx.lineWidth=5;ctx.stroke();
+ // pit lane bottom
+ ctx.fillStyle='#65777b';ctx.fillRect(790,1225,420,110);ctx.fillStyle='#dbe7e6';ctx.fillRect(790,1232,420,96);
+ ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([16,12]);ctx.beginPath();ctx.moveTo(790,1280);ctx.lineTo(1210,1280);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#3e575d';ctx.fillRect(870,1232,60,96);ctx.fillRect(1070,1232,60,96);
+ ctx.fillStyle='#ff7247';ctx.fillRect(935,1232,130,96);ctx.fillStyle='#f2b24b';ctx.fillRect(945,1242,110,76);
+ ctx.fillStyle='#1d383f';ctx.font='900 15px Trebuchet MS';ctx.textAlign='center';ctx.fillText('PIT',1000,1277);ctx.fillText('CREW',1000,1297);
+ // gantry start/finish
+ const p=trackPoint(.75);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle='#172f37';ctx.fillRect(-8,-105,16,210);ctx.fillRect(-8,89,16,210);ctx.fillStyle='#f4f7ef';ctx.fillRect(-13,-105,26,210);ctx.restore();
+ // snowbanks
+ ctx.strokeStyle='#f7ffff';ctx.lineWidth=13;ctx.globalAlpha=.9;ctx.beginPath();ctx.moveTo(330,280);ctx.quadraticCurveTo(650,160,840,245);ctx.stroke();ctx.globalAlpha=1;
+ // cars
+ cars.forEach(c=>drawCar(c.x,c.y,c.a,c.color,false,c.name));drawCar(player.x,player.y,player.a,'#ff7247',true,'YOU');
+}
+function drawPine(x,y,s){ctx.fillStyle='#edf4f2';ctx.beginPath();ctx.moveTo(x,y-s*.9);ctx.lineTo(x-s*.55,y+s*.2);ctx.lineTo(x+s*.55,y+s*.2);ctx.closePath();ctx.fill();ctx.fillStyle='#496f67';ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x-s*.42,y+s*.35);ctx.lineTo(x+s*.42,y+s*.35);ctx.closePath();ctx.fill();ctx.fillStyle='#31544e';ctx.fillRect(x-3,y+s*.2,6,s*.45)}
+function drawCar(x,y,a,color,playerCar,label){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='#071923';ctx.beginPath();ctx.roundRect(-17,-27,34,54,7);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-14,-25,28,50,6);ctx.fill();ctx.fillStyle='#183440';ctx.beginPath();ctx.roundRect(-9,-10,18,18,3);ctx.fill();ctx.fillStyle='#d6eff1';ctx.fillRect(-9,-20,18,8);ctx.fillStyle='#f9ffff';ctx.fillRect(-10,15,20,4);ctx.restore();if(playerCar){ctx.fillStyle='#ff7247';ctx.beginPath();ctx.arc(x,y,38,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()}}
+
+function drawHUD(){
+ ctx.save();ctx.textBaseline='top';
+ // left race tower
+ ctx.fillStyle='#102832e8';ctx.fillRect(20,20,210,132);ctx.fillStyle='#ff7247';ctx.fillRect(20,20,6,132);
+ ctx.fillStyle='#9bb3ba';ctx.font='800 11px Trebuchet MS';ctx.fillText('POSITION',38,34);ctx.fillStyle='#fff';ctx.font='900 42px Impact';ctx.fillText(player.place+' / 6',38,50);
+ ctx.font='800 12px Trebuchet MS';ctx.fillStyle='#9bb3ba';ctx.fillText('LAP',38,112);ctx.fillStyle='#fff';ctx.font='900 24px Impact';ctx.fillText(player.lap+' / '+state.total,38,125);
+ ctx.font='800 11px Trebuchet MS';ctx.fillStyle='#9bb3ba';ctx.fillText(formatTime(state.time),140,125);
+ // right gauges
+ ctx.fillStyle='#102832e8';ctx.fillRect(W-220,20,200,132);ctx.fillStyle='#9bb3ba';ctx.font='800 11px Trebuchet MS';ctx.fillText('TYRES',W-202,36);gauge(W-202,58,182,player.tires,'#b9d764');ctx.fillText('FUEL',W-202,78);gauge(W-202,100,182,player.fuel,'#55bcca');
+ ctx.fillStyle='#fff';ctx.font='900 20px Impact';ctx.fillText(Math.round(Math.abs(player.v)*.82)+' KM/H',W-202,128);
+ // pit message
+ if(player.pit===1){ctx.fillStyle='#ff7247';ctx.fillRect(W/2-120,H-100,240,46);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 16px Trebuchet MS';ctx.fillText('PIT STOP · CREW WORKING',W/2,H-87)}
+ else if(player.pit===2){ctx.fillStyle='#f2b24b';ctx.fillRect(W/2-120,H-100,240,46);ctx.fillStyle='#102832';ctx.textAlign='center';ctx.font='900 16px Trebuchet MS';ctx.fillText('REFUELLING · HOLD',W/2,H-87)}
+ else if(player.offroad){ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='900 13px Trebuchet MS';ctx.fillText('OFF TRACK · TYRE DAMAGE',W/2,H-50)}
+ // minimap
+ const mw=170,mh=110,mx=W/2-mw/2,my=24;ctx.fillStyle='#102832b8';ctx.fillRect(mx,my,mw,mh);ctx.beginPath();for(let i=0;i<=80;i++){const p=trackPoint(i/80);const x=mx+10+(p.x-310)/1380*(mw-20),y=my+10+(p.y-300)/1000*(mh-20);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.strokeStyle='#c9dada';ctx.lineWidth=5;ctx.stroke();const pp={x:mx+10+(player.x-310)/1380*(mw-20),y:my+10+(player.y-300)/1000*(mh-20)};ctx.fillStyle='#ff7247';ctx.beginPath();ctx.arc(pp.x,pp.y,5,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function gauge(x,y,w,v,color){ctx.fillStyle='#2b464f';ctx.fillRect(x,y,w,10);ctx.fillStyle=color;ctx.fillRect(x,y,w*Math.max(0,v)/100,10)}
+function drawOverlay(title,sub){ctx.fillStyle='#071923bd';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 74px Impact';ctx.fillText(title,W/2,H/2-30);ctx.fillStyle='#ff7247';ctx.font='900 16px Trebuchet MS';ctx.fillText(sub,W/2,H/2+40);ctx.textAlign='left'}
+addEventListener('keydown',e=>{if(state.mode==='finished'&&(e.key==='Enter'||e.key===' ')){document.getElementById('menu').classList.remove('hidden');document.getElementById('pause').style.display='none';state.mode='menu'}});
+function loop(t){const dt=Math.min(.033,(t-(state.last||t))/1000||0);state.last=t;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+})();
+</script></body></html>
